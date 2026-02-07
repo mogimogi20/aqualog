@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AquaLog - 水分補給を心地よく</title>
+    <meta name="description" content="日常の水分補給を直感的に記録し、健康的な習慣化をサポートするアプリ。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AquaLog">
+    <link rel="apple-touch-icon" href="icon.png">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div id="app" class="app-container">
+        <!-- Setup Wizard (Overlay) -->
+        <section id="setup-wizard" class="screen overlay hidden">
+            <div class="setup-content">
+                <h1>Welcome to AquaLog</h1>
+                <p>あなたの水分補給をサポートします。まずは目標を設定しましょう。</p>
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>身長 (cm)</label>
+                        <input type="number" id="setup-height" placeholder="170" value="170">
+                    </div>
+                    <div class="form-group">
+                        <label>体重 (kg)</label>
+                        <input type="number" id="setup-weight" placeholder="60" value="60">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>活動レベル</label>
+                    <select id="setup-activity">
+                        <option value="low">低い (主にデスクワーク)</option>
+                        <option value="med" selected>普通 (立ち仕事や軽い運動)</option>
+                        <option value="high">高い (激しい運動や肉体労働)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>アプリ使用の目的</label>
+                    <select id="setup-goal-type">
+                        <option value="health" selected>健康維持のため</option>
+                        <option value="diet">ダイエットのため</option>
+                        <option value="habit">習慣化のため</option>
+                        <option value="beauty">美容・美肌のため</option>
+                    </select>
+                </div>
+                <button id="finish-setup" class="btn btn-primary">はじめる</button>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Screen -->
+            <section id="home-screen" class="screen">
+                <header class="header">
+                    <div class="logo">AquaLog</div>
+                    <div class="date-display" id="current-date">2024.02.02</div>
+                </header>
+
+                <div class="visual-container">
+                    <div class="water-visual">
+                        <div class="wave-container" id="wave-container">
+                            <svg class="waves" xmlns="http://www.w3.org/2000/svg"
+                                xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28"
+                                preserveAspectRatio="none" shape-rendering="auto">
+                                <defs>
+                                    <path id="gentle-wave"
+                                        d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+                                </defs>
+                                <g class="parallax">
+                                    <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(79, 195, 247, 0.7)" />
+                                    <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(79, 195, 247, 0.5)" />
+                                    <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(79, 195, 247, 0.3)" />
+                                    <use xlink:href="#gentle-wave" x="48" y="7" fill="#4fc3f7" />
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="bubble-tank" id="bubble-tank">
+                            <div class="bubble-container"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span class="percentage" id="display-percent">0%</span>
+                            <span class="amount" id="display-amount">0 / 2000 ml</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-panel">
+                    <div class="quick-add">
+                        <button class="add-btn" data-amount="200">
+                            <i data-lucide="cup-soda"></i>
+                            <span>200ml</span>
+                        </button>
+                        <button class="add-btn" data-amount="350">
+                            <i data-lucide="milk"></i>
+                            <span>350ml</span>
+                        </button>
+                        <button class="add-btn" data-amount="500">
+                            <i data-lucide="droplets"></i>
+                            <span>500ml</span>
+                        </button>
+                    </div>
+                    <button class="btn-fab" id="custom-add-btn">
+                        <i data-lucide="plus"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Log Screen -->
+            <section id="log-screen" class="screen hidden">
+                <header class="header">
+                    <h1>ログ</h1>
+                </header>
+                <div class="stats-section">
+                    <h3>週間</h3>
+                    <div class="stats-container">
+                        <div class="chart-wrapper">
+                            <!-- Simplified Bar Chart via CSS -->
+                            <div class="bar-chart" id="weekly-chart">
+                                <!-- JS will populate bars -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="history-list">
+                        <h3>今日のログ</h3>
+                        <ul id="log-items">
+                            <!-- JS items here -->
+                        </ul>
+                    </div>
+            </section>
+
+            <!-- Settings Screen -->
+            <section id="settings-screen" class="screen hidden">
+                <header class="header">
+                    <h1>設定</h1>
+                </header>
+                <div class="settings-list">
+                    <div class="settings-item info-item">
+                        <label>プロフィール</label>
+                        <div class="profile-summary" id="profile-summary">
+                            170cm / 60kg / 健康維持
+                        </div>
+                    </div>
+                    <div class="settings-item">
+                        <label>1日の目標量</label>
+                        <input type="number" id="target-input" value="2000"> ml
+                    </div>
+                    <div class="settings-item">
+                        <label>通知リマインダー</label>
+                        <label class="switch">
+                            <input type="checkbox" id="notify-toggle" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <div class="settings-item">
+                        <label>通知間隔</label>
+                        <select id="notify-interval">
+                            <option value="1">1時間おき</option>
+                            <option value="2" selected>2時間おき</option>
+                            <option value="3">3時間おき</option>
+                        </select>
+                    </div>
+                    <button id="reset-setup" class="btn btn-outline">目標を再計算する</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Navigation -->
+        <nav class="tab-bar">
+            <button class="tab-item active" data-screen="home-screen">
+                <i data-lucide="home"></i>
+                <span>ホーム</span>
+            </button>
+            <button class="tab-item" data-screen="log-screen">
+                <i data-lucide="calendar"></i>
+                <span>ログ</span>
+            </button>
+            <button class="tab-item" data-screen="settings-screen">
+                <i data-lucide="settings"></i>
+                <span>設定</span>
+            </button>
+        </nav>
+
+        <!-- Custom Input Modal -->
+        <div id="custom-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>カスタム追加</h3>
+                <div class="slider-container">
+                    <input type="range" min="50" max="1000" step="10" value="250" id="custom-slider">
+                    <div class="slider-value"><span id="slider-val">250</span> ml</div>
+                </div>
+                <div class="modal-actions">
+                    <button id="cancel-custom" class="btn btn-text">キャンセル</button>
+                    <button id="save-custom" class="btn btn-primary">追加</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Celebration Overlay -->
+        <div id="celebration-overlay" class="celebration-overlay hidden">
+            <div class="confetti-container" id="confetti-container"></div>
+            <div class="celebration-content">
+                <div class="congrats-icon">✨🏆✨</div>
+                <h2>目標達成！</h2>
+                <p>素晴らしい！今日の目標を達成しました。<br>体も心もしっかり潤っていますね。</p>
+                <button id="close-celebration" class="btn btn-primary">ありがとう！</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW failed', err));
+            });
+        }
+    </script>
+</body>
+
+</html>

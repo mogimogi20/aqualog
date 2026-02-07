@@ -1,0 +1,17 @@
+{
+    "name": "AquaLog",
+    "short_name": "AquaLog",
+    "description": "水分補給を心地よく、習慣に。",
+    "start_url": "index.html",
+    "display": "standalone",
+    "background_color": "#f1f8ff",
+    "theme_color": "#4fc3f7",
+    "icons": [
+        {
+            "src": "icon.png",
+            "sizes": "1024x1024",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

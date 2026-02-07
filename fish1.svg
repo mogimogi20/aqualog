@@ -1,0 +1,6 @@
+<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 30 Q30 5 60 30 Q30 55 10 30" fill="#FFD700" opacity="0.9" />
+  <path d="M60 30 L85 10 L85 50 Z" fill="#FFD700" opacity="0.8" />
+  <circle cx="25" cy="25" r="3" fill="#333" />
+  <path d="M35 20 Q45 15 55 20" stroke="white" fill="none" stroke-width="2" opacity="0.5" />
+</svg>
